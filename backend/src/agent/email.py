@@ -1,8 +1,14 @@
+import os
 import smtplib
 from email.message import EmailMessage
+from pathlib import Path
 
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+
+auth_code = os.getenv("AUTH_CODE", "")
 sender = "2541884980@qq.com"
-auth_code = "vvfmduexmrbuebfi"
 receiver = sender
 trigger_subject = "TRIGGER_SHORTCUT" # 快捷指令靠这个关键词识别
 
