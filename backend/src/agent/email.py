@@ -1,0 +1,19 @@
+import smtplib
+from email.message import EmailMessage
+
+sender = "2541884980@qq.com"
+auth_code = "vvfmduexmrbuebfi"
+receiver = sender
+trigger_subject = "TRIGGER_SHORTCUT" # 快捷指令靠这个关键词识别
+
+msg = EmailMessage()
+msg["From"] = sender
+msg["To"] = receiver
+msg["Subject"] = trigger_subject
+msg.set_content("触发快捷指令的消息")
+
+def send_email():
+    with smtplib.SMTP_SSL("smtp.qq.com", 465) as smtp:
+        smtp.login(sender, auth_code)
+        smtp.send_message(msg)
+        print("邮件发送成功，等待iPhone快捷指令触发")
