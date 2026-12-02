@@ -19,8 +19,9 @@ from langchain_core.messages import (
     SystemMessage,
 )
 from pydantic import BaseModel, Field
+from starlette.routing import Route
 
-from agent import history
+from agent import history, tictok
 from agent.activity import activity_for_history, stream_activity
 from agent.downloads import (
     PreparedFile,
@@ -40,14 +41,20 @@ IMAGE_PROMPT = "请识别这张图片。"
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    try:
-        await history.init_db()
-    except Exception:
-        logger.exception("chat history database is unavailable")
-    yield
+    """Start the HTTP MCP session, then the chat history database."""
+    http_app = tictok.build_mcp_http()
+    async with http_app.router.lifespan_context(http_app):
+        try:
+            await history.init_db()
+        except Exception:
+            logger.exception("chat history database is unavailable")
+        yield
 
 
 app = FastAPI(title="assistant-ui agent", lifespan=lifespan)
+app.include_router(tictok.router)
+app.router.routes.append(Route("/mcp", endpoint=tictok.mcp_http))
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[

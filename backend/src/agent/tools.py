@@ -1,8 +1,8 @@
 """Tools the chat agent can call."""
 
+import asyncio
 import logging
 import os
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -11,6 +11,7 @@ from dotenv import load_dotenv
 from langchain_core.tools import tool
 
 from .downloads import prepare_download
+from .tictok import search_bilibili_video as _search_bilibili_video
 
 load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 
@@ -117,4 +118,18 @@ async def search_web(query: Annotated[str, "搜索关键词，尽量具体"]) ->
     return await _search(cleaned)
 
 
-tools = [search_web, prepare_download]
+@tool(
+    description=(
+        "当用户想播放、观看或查找视频时调用。"
+        "用关键词在 B 站搜索，并把选中的视频链接写入当前播放地址。"
+    ),
+)
+async def search_bilibili_video(
+    query: Annotated[str, "搜索关键词，例如：原神 前瞻"],
+    index: Annotated[int, "选用第几条结果，从 1 开始，默认 1"] = 1,
+) -> str:
+    """Search Bilibili and store the chosen video URL."""
+    return await asyncio.to_thread(_search_bilibili_video, query, index)
+
+
+tools = [search_web, prepare_download, search_bilibili_video]

@@ -1,4 +1,4 @@
-FROM docker.1ms.run/python:3.11-slim
+FROM docker.1panel.live/library/python:3.11-slim
 
 WORKDIR /app
 
@@ -9,9 +9,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_TRUSTED_HOST=pypi.tuna.tsinghua.edu.cn
 
 COPY pyproject.toml README.md ./
+
+RUN --mount=type=cache,target=/root/.cache/pip \
+    python -c "import tomllib, pathlib, subprocess; deps = tomllib.loads(pathlib.Path('pyproject.toml').read_text())['project']['dependencies']; subprocess.check_call(['pip', 'install', *deps])"
+
 COPY src ./src
 
-RUN pip install --no-cache-dir .
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install --no-deps .
 
 EXPOSE 8000
 
