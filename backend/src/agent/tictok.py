@@ -237,7 +237,7 @@ def search_bilibili_video(
         marker = "（当前）" if position == chosen else ""
         lines.append(f"{position}. {title}{marker} {video_link(item)}".rstrip())
 
-    send_email()
+    send_email(keyword, link)
     return "\n".join(lines)
 
 

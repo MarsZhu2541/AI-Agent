@@ -16,9 +16,11 @@ msg = EmailMessage()
 msg["From"] = sender
 msg["To"] = receiver
 msg["Subject"] = trigger_subject
-msg.set_content("触发快捷指令的消息")
 
-def send_email():
+def send_email(keyword, link):
+    msg.set_content(
+        f"触发快捷指令的消息\n关键词： {keyword}\nlink: {link}"
+    )
     with smtplib.SMTP_SSL("smtp.qq.com", 465) as smtp:
         smtp.login(sender, auth_code)
         smtp.send_message(msg)

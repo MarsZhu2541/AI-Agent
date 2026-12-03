@@ -379,6 +379,17 @@ export async function loadSessions(): Promise<ChatSessionSummary[]> {
   return body.sessions ?? [];
 }
 
+export async function deleteSession(session_id:string) {
+  const response = await fetch(`/aiapi/sessions/${encodeURIComponent(session_id)}`, {
+    method: "DELETE",
+  });
+  if (!response.ok) {
+    throw new Error(`Delete session request failed: ${response.status}`);
+  }
+  return response.json();
+}
+
+
 export async function loadMessages(sessionId: string): Promise<ThreadMessageLike[]> {
   const response = await fetch(
     `/aiapi/messages/${encodeURIComponent(sessionId)}`,

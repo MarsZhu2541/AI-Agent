@@ -8,7 +8,7 @@ import { SessionSidebar, type ChatSession } from "@/components/SessionSidebar";
 import { Thread } from "@/components/assistant-ui/elements/thread.aui";
 import { Button } from "@/components/ui/button";
 import {
-  applyChatEvent,
+  applyChatEvent, deleteSession,
   loadMessages,
   loadSessions,
   streamChat,
@@ -283,6 +283,29 @@ export function MyAssistant() {
           onNew={() => {
             setSessionId(createSessionId());
             setSidebarOpen(false);
+          }}
+          onDelete={async (id) => {
+            try {
+              await deleteSession(id);
+            } catch (err) {
+              console.error("删除会话失败:", err);
+              return; // 删除失败，保持确认态让用户重试
+            }
+
+            try {
+              const list = await loadSessions();
+              setSessions(list);
+              if (id === sessionId) {
+                setSessionId(list[0]?.id ?? createSessionId());
+              }
+            } catch (err) {
+              console.error("刷新会话列表失败:", err);
+              // 兜底：本地移除已删除的那条，不清空整个列表
+              setSessions((current) => current.filter((s) => s.id !== id));
+              if (id === sessionId) {
+                setSessionId(createSessionId());
+              }
+            }
           }}
         />
       </aside>
