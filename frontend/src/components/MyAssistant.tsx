@@ -1,8 +1,4 @@
-import {
-  LoreActivityToolUI,
-  SearchActivityToolUI,
-  WeatherActivityToolUI,
-} from "@/components/ActivityTool";
+import { ToolActivityUI } from "@/components/ActivityTool";
 import { DownloadFileToolUI } from "@/components/DownloadFile";
 import { SessionSidebar, type ChatSession } from "@/components/SessionSidebar";
 import { Thread } from "@/components/assistant-ui/elements/thread.aui";
@@ -147,9 +143,7 @@ function AssistantThread({
   return (
     <AssistantRuntimeProvider runtime={runtime}>
       <DownloadFileToolUI />
-      <LoreActivityToolUI />
-      <SearchActivityToolUI />
-      <WeatherActivityToolUI />
+      <ToolActivityUI />
       <div className="h-full min-h-0 min-w-0 flex-1">
         <Thread components={{ ComposerExtra }}  />
       </div>

@@ -405,9 +405,11 @@ def test_chat_resolves_stored_image_urls(monkeypatch) -> None:
 LORE_ACTIVITY = {
     "type": "activity",
     "id": "retrieve_lore",
-    "name": "retrieve_lore",
+    "name": "tool",
     "status": "complete",
-    "title": "检索到 亚索（疾风剑豪）",
+    "tool": "retrieve_lore",
+    "param": "亚索是谁",
+    "title": "retrieve_lore",
     "detail": "亚索（疾风剑豪）\n他追着风走。",
 }
 
@@ -419,7 +421,6 @@ def test_chat_streams_activity_and_keeps_the_final_step(
         yield {
             **LORE_ACTIVITY,
             "status": "running",
-            "title": "正在检索英雄传记：亚索是谁",
             "detail": "",
         }
         yield LORE_ACTIVITY
@@ -451,9 +452,11 @@ def test_chat_marks_a_step_that_never_finishes(
         yield {
             "type": "activity",
             "id": "call_weather",
-            "name": "search_web",
+            "name": "tool",
             "status": "running",
-            "title": "正在搜索：杭州天气",
+            "tool": "search_web",
+            "param": "{\"query\": \"杭州天气\"}",
+            "title": "search_web",
             "detail": "",
         }
 
@@ -470,9 +473,11 @@ def test_chat_marks_a_step_that_never_finishes(
         {
             "type": "activity",
             "id": "call_weather",
-            "name": "search_web",
+            "name": "tool",
             "status": "error",
-            "title": "正在搜索：杭州天气",
+            "tool": "search_web",
+            "param": "{\"query\": \"杭州天气\"}",
+            "title": "search_web",
             "detail": "未完成",
         }
     ]

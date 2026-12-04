@@ -88,8 +88,10 @@ class FilePart(BaseModel):
 class ActivityPart(BaseModel):
     type: Literal["activity"]
     id: str = Field(min_length=1, max_length=80)
-    name: Literal["retrieve_lore", "search_web", "get_weather"]
+    name: Literal["tool"]
     status: Literal["running", "complete", "error"]
+    tool: str = Field(default="", max_length=200)
+    param: str = Field(default="", max_length=4000)
     title: str = Field(default="", max_length=200)
     detail: str = Field(default="", max_length=4000)
 

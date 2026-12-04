@@ -67,9 +67,9 @@ async def test_stream_reports_retrieved_champions(monkeypatch: pytest.MonkeyPatc
 
     activities = _activities(events)
     assert [item["status"] for item in activities] == ["running", "complete"]
-    assert activities[0]["name"] == "retrieve_lore"
-    assert activities[0]["title"].startswith("正在检索资料")
-    assert activities[1]["title"] == "检索到 亚索（疾风剑豪）"
+    assert activities[0]["name"] == "tool"
+    assert activities[0]["tool"] == "retrieve_lore"
+    assert activities[0]["param"] == "亚索是谁"
     assert "他追着风走。" in activities[1]["detail"]
 
 
@@ -92,6 +92,6 @@ async def test_stream_reports_web_search(monkeypatch: pytest.MonkeyPatch) -> Non
     activities = _activities(events)
     assert [item["status"] for item in activities] == ["running", "complete"]
     assert activities[0]["id"] == "call_weather"
-    assert activities[0]["title"] == "正在搜索：杭州天气"
-    assert activities[1]["title"] == "已搜索：杭州天气"
+    assert activities[0]["tool"] == "search_web"
+    assert "杭州天气" in activities[0]["param"]
     assert "多云" in activities[1]["detail"]

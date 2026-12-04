@@ -8,13 +8,15 @@ type ChatFilePart = {
   content: string;
   mime: string;
 };
-export type ActivityName = "retrieve_lore" | "search_web" | "get_weather";
+export type ActivityName = "tool";
 export type ActivityStatus = "running" | "complete" | "error";
 export type ChatActivityPart = {
   type: "activity";
   id: string;
   name: ActivityName;
   status: ActivityStatus;
+  tool: string;
+  param: string;
   title: string;
   detail: string;
 };
@@ -46,8 +48,8 @@ type DownloadArgs = {
 };
 
 type ActivityArgs = {
-  title: string;
-  detail: string;
+  tool: string;
+  param: string;
 };
 
 type ToolCallPart =
@@ -65,7 +67,7 @@ type ToolCallPart =
       toolName: ActivityName;
       args: ActivityArgs;
       argsText: string;
-      result?: { title: string; detail: string; status: ActivityStatus };
+      result?: { tool: string; param: string; detail: string; status: ActivityStatus };
       isError?: boolean;
     };
 
@@ -88,20 +90,21 @@ const fileTool = (file: DownloadProposal, index: number): ToolCallPart => {
 };
 
 const activityTool = (activity: ChatActivityPart): ToolCallPart => {
-  const args = { title: activity.title, detail: activity.detail };
+  const args = { tool: activity.tool, param: activity.param };
   const part: ToolCallPart = {
     type: "tool-call",
     toolCallId: activity.id,
-    toolName: activity.name,
+    toolName: "tool",
     args,
-    argsText: activity.title,
+    argsText: activity.tool,
   };
   if (activity.status === "running") return part;
   return {
     ...part,
     isError: activity.status === "error",
     result: {
-      title: activity.title,
+      tool: activity.tool,
+      param: activity.param,
       detail: activity.detail,
       status: activity.status,
     },
@@ -134,6 +137,8 @@ export function applyChatEvent(segments: ChatSegment[], event: ChatEvent) {
     id: event.id,
     name: event.name,
     status: event.status,
+    tool: event.tool,
+    param: event.param,
     title: event.title,
     detail: event.detail,
   };
@@ -191,8 +196,7 @@ const imagePartsOf = (message: ThreadMessage): ChatImagePart[] => {
 
 const stringOf = (value: unknown) => (typeof value === "string" ? value : "");
 
-const isActivityName = (name: string): name is ActivityName =>
-  name === "retrieve_lore" || name === "search_web" || name === "get_weather";
+const isActivityName = (name: string): name is ActivityName => name === "tool";
 
 const activityPartOf = (
   part: ThreadMessage["content"][number],
@@ -200,7 +204,7 @@ const activityPartOf = (
   if (part.type !== "tool-call" || !isActivityName(part.toolName)) return null;
   const result =
     part.result && typeof part.result === "object"
-      ? (part.result as { title?: unknown; detail?: unknown; status?: unknown })
+      ? (part.result as { tool?: unknown; param?: unknown; detail?: unknown; status?: unknown })
       : undefined;
   const status: ActivityStatus =
     part.isError || result?.status === "error"
@@ -208,13 +212,16 @@ const activityPartOf = (
       : result
         ? "complete"
         : "running";
+  const tool = stringOf(result?.tool ?? part.args.tool);
   return {
     type: "activity",
     id: part.toolCallId,
-    name: part.toolName,
+    name: "tool",
     status,
-    title: stringOf(result?.title ?? part.args.title),
-    detail: stringOf(result?.detail ?? part.args.detail),
+    tool,
+    param: stringOf(result?.param ?? part.args.param),
+    title: tool,
+    detail: stringOf(result?.detail),
   };
 };
 
@@ -311,7 +318,9 @@ const storedActivityOf = (part: ChatPart): ChatActivityPart | null => {
     id: part.id,
     name: part.name,
     status: part.status,
-    title: part.title || "",
+    tool: part.tool || "",
+    param: part.param || "",
+    title: part.title || part.tool || "",
     detail: part.detail || "",
   };
 };
@@ -437,8 +446,10 @@ const chatEvent = (value: unknown): ChatEvent | null => {
     return {
       type: "activity",
       id: event.id,
-      name: event.name,
+      name: "tool",
       status: event.status,
+      tool: typeof event.tool === "string" ? event.tool : event.title,
+      param: typeof event.param === "string" ? event.param : "",
       title: event.title,
       detail: event.detail,
     };

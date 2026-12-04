@@ -10,6 +10,7 @@ import httpx
 from dotenv import load_dotenv
 from langchain_core.tools import tool
 
+from .chinook.sql_graph import query_chinook_db
 from .downloads import prepare_download
 from .tictok import search_bilibili_video as _search_bilibili_video
 
@@ -132,4 +133,4 @@ async def search_bilibili_video(
     return await asyncio.to_thread(_search_bilibili_video, query, index)
 
 
-tools = [search_web, prepare_download, search_bilibili_video]
+tools = [search_web, prepare_download, search_bilibili_video, query_chinook_db]
